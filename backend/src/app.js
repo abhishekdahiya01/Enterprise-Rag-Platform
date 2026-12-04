@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 
+import authRoutes from "./routes/auth.routes.js";
+
 //Express Application
 const app = express();
 
@@ -31,6 +33,9 @@ const limiter = rateLimit({
 });
 
 app.use("api/",limiter);
+
+//
+app.use("/api/auth", authRoutes);
 
 //Health check API
 app.get("/api/health", (req,res)=>{

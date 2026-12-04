@@ -53,3 +53,7 @@ userSchema.index(
     {email: 1, organizationId: 1 },
     {unique: true}
 )
+
+const User = mongoose.model("User", userSchema);
+
+export default User;

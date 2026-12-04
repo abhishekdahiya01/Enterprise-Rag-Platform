@@ -36,4 +36,6 @@ const organizationSchema = new mongoose.Schema(
     }
 );
 
-const organization = mongoose.model("organization", organizationSchema);
+const Organization = mongoose.model("organization", organizationSchema);
+
+export default Organization;

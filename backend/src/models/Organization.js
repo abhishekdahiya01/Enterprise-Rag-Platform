@@ -1,6 +1,6 @@
 import mongoose, { mongo } from "mongoose";
-import { email } from "zod";
-import { lowercase, required } from "zod/mini";
+
+
 
 const organizationSchema = new mongoose.Schema(
     {

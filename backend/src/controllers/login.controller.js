@@ -1,100 +1,106 @@
+
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import Organization from "../models/Organization.js";
 
-export const loginUser  = async (req, res) =>{
-    try{
-        const {email, password} = req.body;
+export const loginUser = async (req, res) => {
+    try {
+        const { email, password } = req.body;
 
-        //validation required fields
-        if(!email || !password){
+        // Validate required fields
+        if (!email || !password) {
             return res.status(400).json({
                 success: false,
-                message: "Email and password are  required"
+                message: "Email and password are required"
             });
         }
 
-        //Find the user by email
+        // Find user by email
         const user = await User.findOne({
             email: email.trim().toLowerCase()
         }).select("+password");
 
-        if(!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email or Password"
-            });
-        }
-
-        //check  whether user is active
-        if(!user.isActive){
-            return res.status(403).json({
-                success: false,
-                massege: "Your account is inactive"
-            });
-        }
-
-        //check organization status
-        const organization = await Organization.findById(
-            user.organizationId
-
-        );
-
-        if(!organization || !organization.isActive){
-            return res.status(403).json({
-                success: false,
-                message: "organization is inactive or not found"
-            });
-        }
-
-        //compare password
-        const isPasswordValid = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if(!isPasswordValid){
+        if (!user) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
-        //Generate JWT token
+        // Check whether user is active
+        if (!user.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account is inactive"
+            });
+        }
+
+        // Check organization status
+        const organization = await Organization.findById(
+            user.organizationId
+        );
+
+        if (!organization || !organization.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: "Organization is inactive or not found"
+            });
+        }
+
+        // Compare password
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        // Check JWT secret
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is missing in environment variables");
+        }
+
+        // Generate JWT token
         const token = jwt.sign(
             {
-                useId: user._idtoString(),
+                userId: user._id.toString(),
                 organizationId: user.organizationId.toString(),
                 role: user.role
             },
             process.env.JWT_SECRET,
             {
-                explresIn: process.env.JWT_EXPIRES_IN || "1d"
+                expiresIn: process.env.JWT_EXPIRES_IN || "1d"
             }
         );
 
+        // Send successful response
         return res.status(200).json({
             success: true,
-            message: "Loging successful",
+            message: "Login successful",
             data: {
                 token,
-                user:{
+                user: {
                     id: user._id,
-                    fullname: user.fullName,
+                    fullName: user.fullName,
                     email: user.email,
                     role: user.role,
-                    organizatinId: user.organizationId
+                    organizationId: user.organizationId
                 }
             }
         });
-    }catch(error){
-        console.error("Login Error", error.message);
+
+    } catch (error) {
+        console.error("Login Error:", error.message);
 
         return res.status(500).json({
             success: false,
             message: "Internal server error"
         });
-
     }
 };

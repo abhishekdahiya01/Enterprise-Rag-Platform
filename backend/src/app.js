@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 
 import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 
@@ -36,6 +37,9 @@ app.use("/api", limiter);
 
 // Authentication Routes
 app.use("/api/auth", authRoutes);
+
+//user routes
+app.use("/api/users",userRoutes);
 
 // Health Check API
 app.get("/api/health", (req, res) => {

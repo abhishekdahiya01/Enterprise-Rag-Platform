@@ -2,6 +2,9 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 
+
+
+//User Create 
 export const createUser = async (req, res) => {
     try {
         const { fullName, email, password, role } = req.body;
@@ -108,6 +111,37 @@ export const createUser = async (req, res) => {
         }
 
         console.error("Create User Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+
+
+//Get User
+export const getAllUsers = async (req, res) =>{
+    try{
+        //Get organization ID from logged-in user
+        const organizationId = req.user.organizationId;
+
+        //Fetch all users of this organization
+        const users = await User.find({
+            organizationId
+        })
+        .select("-password")
+        .sort({ createdAt: -1});
+
+        return res.status(200).json({
+            success: true,
+            message: "Users fetched successfully",
+            totalUsers: users.length,
+            data: users
+        });
+    }catch(error){
+        console.error("Get All Users Error:", error.message);
 
         return res.status(500).json({
             success: false,

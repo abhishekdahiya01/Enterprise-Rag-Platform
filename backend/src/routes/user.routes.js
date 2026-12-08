@@ -1,6 +1,9 @@
 import express from "express";
 
-import { createUser } from "../controllers/user.controller.js";
+import { 
+    createUser,
+    getAllUsers
+} from "../controllers/user.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/role.middleware.js";
 
@@ -13,5 +16,14 @@ router.post(
     authorizeRoles("ORG_ADMIN"),
     createUser
 );
+
+
+//Get users
+router.get(
+    "/",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    getAllUsers
+)
 
 export default router;

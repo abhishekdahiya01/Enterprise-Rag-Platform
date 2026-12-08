@@ -1,4 +1,4 @@
-
+import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 
@@ -147,5 +147,53 @@ export const getAllUsers = async (req, res) =>{
             success: false,
             message: "Internal server error"
         });
+    }
+};
+
+
+//Get singel user show
+export const getUserById = async (req, res) =>{
+    try{
+        //Get user id from URL params
+        const {userId} =req.params;
+        
+        //Get organization ID from logged insert
+        const organizationId = req.user.organizationId;
+
+
+        //Validate MongoDB objectId
+        if(!mongoose.isValidObjectId(userId)){
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user id"
+            });
+        }
+
+        //Find user inside the same organization
+        const user = await User.findOne({
+            _id: userId,
+            organizationId
+        }).select("-password");
+
+        //Check whether user exists
+        if(!user){
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "user fetched successfully",
+            data: user
+        });
+    }catch(error){
+        console.error("Get  Useer By Id Error:", error.message);
+
+    return res.status(500).json({
+          success: false,
+        message: "Internal server error"
+    });
     }
 };

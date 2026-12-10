@@ -8,6 +8,9 @@ import {
 } from "../controllers/user.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/role.middleware.js";
+import { 
+    toggleUserStatus
+} from "../controllers/user.controller.js"
 
 const router = express.Router();
 
@@ -42,6 +45,14 @@ router.patch(
     verifyToken,
     authorizeRoles("ORG_ADMIN"),
     updateUser
+)
+
+//Active and Unactive
+router.patch(
+    "/:userId/status",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    toggleUserStatus
 )
 
 export default router;

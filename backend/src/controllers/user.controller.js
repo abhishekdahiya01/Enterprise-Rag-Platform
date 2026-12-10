@@ -349,3 +349,74 @@ export const updateUser = async (req, res) => {
         });
     }
 };
+
+//Active and UnActive
+
+export const toggleUserStatus = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { isActive } = req.body;
+
+        const organizationId = req.user.organizationId;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.isValidObjectId(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID"
+            });
+        }
+
+        // Validate status
+        if (typeof isActive !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "isActive must be true or false"
+            });
+        }
+
+        // Prevent admin from deactivating own account
+        if (userId === req.user.userId) {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot change your own account status"
+            });
+        }
+
+        // Find user in same organization
+        const user = await User.findOne({
+            _id: userId,
+            organizationId
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Update status
+        user.isActive = isActive;
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: `User ${isActive ? "activated" : "deactivated"} successfully`,
+            data: {
+                id: user._id,
+                fullName: user.fullName,
+                isActive: user.isActive
+            }
+        });
+
+    } catch (error) {
+        console.error("Toggle User Status Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};

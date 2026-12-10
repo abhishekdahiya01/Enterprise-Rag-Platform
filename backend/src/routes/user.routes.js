@@ -3,7 +3,8 @@ import express from "express";
 import { 
     createUser,
     getAllUsers,
-    getUserById
+    getUserById,
+    updateUser
 } from "../controllers/user.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/role.middleware.js";
@@ -33,6 +34,14 @@ router.get(
     verifyToken,
     authorizeRoles("ORG_ADMIN"),
     getUserById
+)
+
+//update user
+router.patch(
+    "/:userId",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    updateUser
 )
 
 export default router;

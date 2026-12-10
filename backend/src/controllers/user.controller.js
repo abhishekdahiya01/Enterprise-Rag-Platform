@@ -197,3 +197,155 @@ export const getUserById = async (req, res) =>{
     });
     }
 };
+
+
+
+//Update user 
+
+
+export const updateUser = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { fullName, email, password, role } = req.body;
+
+        const organizationId = req.user.organizationId;
+
+        console.log("PATCH API HIT");
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.isValidObjectId(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID"
+            });
+        }
+
+        // Find user in same organization
+        const user = await User.findOne({
+            _id: userId,
+            organizationId
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Update full name
+        if (fullName !== undefined) {
+            if (
+                typeof fullName !== "string" ||
+                fullName.trim().length < 3
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Full name must contain at least 3 characters"
+                });
+            }
+
+            user.fullName = fullName.trim();
+        }
+
+        // Update email
+        if (email !== undefined) {
+            if (typeof email !== "string") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid email address"
+                });
+            }
+
+            const normalizedEmail = email.trim().toLowerCase();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(normalizedEmail)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please enter a valid email address"
+                });
+            }
+
+            const existingUser = await User.findOne({
+                email: normalizedEmail,
+                organizationId,
+                _id: { $ne: userId }
+            });
+
+            if (existingUser) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Email is already registered"
+                });
+            }
+
+            user.email = normalizedEmail;
+        }
+
+        // Update password
+        if (password !== undefined) {
+            if (
+                typeof password !== "string" ||
+                password.length < 8
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Password must be at least 8 characters long"
+                });
+            }
+
+            user.password = await bcrypt.hash(password, 12);
+        }
+
+        // Update role
+        if (role !== undefined) {
+            const allowedRoles = [
+                "EMPLOYEE",
+                "KNOWLEDGE_MANAGER"
+            ];
+
+            if (!allowedRoles.includes(role)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You cannot assign this role"
+                });
+            }
+
+            user.role = role;
+        }
+
+        // Save updated user
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "User updated successfully",
+            data: {
+                user: {
+                    id: user._id,
+                    fullName: user.fullName,
+                    email: user.email,
+                    role: user.role,
+                    organizationId: user.organizationId,
+                    isActive: user.isActive
+                }
+            }
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Email is already registered"
+            });
+        }
+
+        console.error("Update User Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};

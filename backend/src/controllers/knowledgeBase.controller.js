@@ -1,6 +1,7 @@
 
 import KnowledgeBase from "../models/knowledgeBase.js";
 
+//POST
 export const createKnowledgeBase = async (req, res) => {
     try {
         const { name, description, accessControl } = req.body;
@@ -89,3 +90,34 @@ export const createKnowledgeBase = async (req, res) => {
         });
     }
 };
+
+
+
+//GET
+
+export const getAllKnowledgeBases = async (req, res) => {
+    try {
+        const organizationId = req.user.organizationId;
+
+        const knowledgeBases = await KnowledgeBase.find({
+            organizationId
+        })
+            .populate("createdBy", "fullName email")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            total: knowledgeBases.length,
+            data: knowledgeBases
+        });
+
+    } catch (error) {
+        console.error("Get All Knowledge Bases Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+

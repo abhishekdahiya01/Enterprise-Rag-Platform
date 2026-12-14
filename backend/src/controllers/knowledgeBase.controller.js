@@ -101,7 +101,8 @@ export const getAllKnowledgeBases = async (req, res) => {
         const organizationId = req.user.organizationId;
 
         const knowledgeBases = await KnowledgeBase.find({
-            organizationId
+            organizationId,
+            isActive: true
         })
             .populate("createdBy", "fullName email")
             .sort({ createdAt: -1 });
@@ -137,10 +138,11 @@ export const getKnowledgeBaseById = async (req, res) => {
             });
         }
 
-        // Find Knowledge Base within logged-in user's organization
+        // Find active Knowledge Base within logged-in user's organization
         const knowledgeBase = await KnowledgeBase.findOne({
             _id: knowledgeBaseId,
-            organizationId: req.user.organizationId
+            organizationId: req.user.organizationId,
+            isActive: true
         }).populate("createdBy", "fullName email");
 
         if (!knowledgeBase) {

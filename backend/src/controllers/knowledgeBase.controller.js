@@ -1,5 +1,6 @@
 
 import KnowledgeBase from "../models/knowledgeBase.js";
+import mongoose from "mongoose";
 
 //POST
 export const createKnowledgeBase = async (req, res) => {
@@ -120,4 +121,48 @@ export const getAllKnowledgeBases = async (req, res) => {
         });
     }
 };
+
+
+//GET By Id
+
+export const getKnowledgeBaseById = async (req, res) => {
+    try {
+        const { knowledgeBaseId } = req.params;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(knowledgeBaseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Knowledge Base ID"
+            });
+        }
+
+        // Find Knowledge Base within logged-in user's organization
+        const knowledgeBase = await KnowledgeBase.findOne({
+            _id: knowledgeBaseId,
+            organizationId: req.user.organizationId
+        }).populate("createdBy", "fullName email");
+
+        if (!knowledgeBase) {
+            return res.status(404).json({
+                success: false,
+                message: "Knowledge Base not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: knowledgeBase
+        });
+
+    } catch (error) {
+        console.error("Get Knowledge Base By ID Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
 

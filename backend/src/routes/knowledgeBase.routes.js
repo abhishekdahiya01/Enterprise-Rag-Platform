@@ -3,7 +3,8 @@ import express from "express";
 
 import {
     createKnowledgeBase,
-    getAllKnowledgeBases
+    getAllKnowledgeBases,
+    getKnowledgeBaseById
 } from "../controllers/knowledgeBase.controller.js";
 
 import { verifyToken } from "../middleware/auth.middleware.js";
@@ -25,6 +26,14 @@ router.get(
     verifyToken,
     authorizeRoles("ORG_ADMIN"),
     getAllKnowledgeBases
+);
+
+//get By Id
+router.get(
+    "/:knowledgeBaseId",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    getKnowledgeBaseById
 );
 
 export default router;

@@ -4,7 +4,8 @@ import express from "express";
 import {
     createKnowledgeBase,
     getAllKnowledgeBases,
-    getKnowledgeBaseById
+    getKnowledgeBaseById,
+    updateKnowledgeBase
 } from "../controllers/knowledgeBase.controller.js";
 
 import { verifyToken } from "../middleware/auth.middleware.js";
@@ -34,6 +35,14 @@ router.get(
     verifyToken,
     authorizeRoles("ORG_ADMIN"),
     getKnowledgeBaseById
+);
+
+//update
+router.patch(
+    "/:knowledgeBaseId",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    updateKnowledgeBase
 );
 
 export default router;

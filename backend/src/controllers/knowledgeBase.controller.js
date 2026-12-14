@@ -270,3 +270,58 @@ export const updateKnowledgeBase = async (req, res) => {
     }
 };
 
+
+//delete
+
+export const deleteKnowledgeBase = async (req, res) => {
+    try {
+        const { knowledgeBaseId } = req.params;
+
+        // Validate Knowledge Base ID
+        if (!mongoose.Types.ObjectId.isValid(knowledgeBaseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Knowledge Base ID"
+            });
+        }
+
+        // Find Knowledge Base within organization
+        const knowledgeBase = await KnowledgeBase.findOne({
+            _id: knowledgeBaseId,
+            organizationId: req.user.organizationId
+        });
+
+        if (!knowledgeBase) {
+            return res.status(404).json({
+                success: false,
+                message: "Knowledge Base not found"
+            });
+        }
+
+        if (!knowledgeBase.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Knowledge Base is already deleted"
+            });
+        }
+
+        // Soft delete
+        knowledgeBase.isActive = false;
+
+        await knowledgeBase.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Knowledge Base deleted successfully"
+        });
+
+    } catch (error) {
+        console.error("Delete Knowledge Base Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+

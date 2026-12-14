@@ -5,7 +5,8 @@ import {
     createKnowledgeBase,
     getAllKnowledgeBases,
     getKnowledgeBaseById,
-    updateKnowledgeBase
+    updateKnowledgeBase,
+    deleteKnowledgeBase
 } from "../controllers/knowledgeBase.controller.js";
 
 import { verifyToken } from "../middleware/auth.middleware.js";
@@ -45,4 +46,11 @@ router.patch(
     updateKnowledgeBase
 );
 
+//delete
+router.delete(
+    "/:knowledgeBaseId",
+    verifyToken,
+    authorizeRoles("ORG_ADMIN"),
+    deleteKnowledgeBase
+);
 export default router;

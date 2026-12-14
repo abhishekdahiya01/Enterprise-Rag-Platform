@@ -27,6 +27,11 @@ const knowledgeBaseSchema = new mongoose.Schema(
             default: "ORGANIZATION"
         },
 
+        isActive: {
+            type: Boolean,
+            default: true
+        },
+
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

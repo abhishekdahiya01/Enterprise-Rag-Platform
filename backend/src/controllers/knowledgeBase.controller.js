@@ -1,0 +1,91 @@
+
+import KnowledgeBase from "../models/knowledgeBase.js";
+
+export const createKnowledgeBase = async (req, res) => {
+    try {
+        const { name, description, accessControl } = req.body;
+
+        // Validate required field
+        if (!name || typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Knowledge Base name is required"
+            });
+        }
+
+        // Validate description
+        if (
+            description !== undefined &&
+            typeof description !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Description must be a string"
+            });
+        }
+
+        // Validate access control
+        const allowedAccess = [
+            "ORGANIZATION",
+            "RESTRICTED"
+        ];
+
+        if (
+            accessControl !== undefined &&
+            !allowedAccess.includes(accessControl)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid access control value",
+                allowedAccess
+            });
+        }
+
+        // Get organization and user from authenticated user
+        const organizationId = req.user.organizationId;
+        const createdBy = req.user.userId;
+
+        // Check duplicate Knowledge Base
+        const existingKnowledgeBase = await  KnowledgeBase.findOne({
+            organizationId,
+            name: name.trim()
+        });
+
+        if (existingKnowledgeBase) {
+            return res.status(409).json({
+                success: false,
+                message: "Knowledge Base with this name already exists"
+            });
+        }
+
+        // Create Knowledge Base
+        const knowledgeBase = await  KnowledgeBase.create({
+            organizationId,
+            name: name.trim(),
+            description: description?.trim() || "",
+            accessControl: accessControl || "ORGANIZATION",
+            createdBy
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Knowledge Base created successfully",
+            data: knowledgeBase
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Knowledge Base with this name already exists"
+            });
+        }
+
+        console.error("Create Knowledge Base Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};

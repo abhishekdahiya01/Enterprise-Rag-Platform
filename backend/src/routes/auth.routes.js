@@ -34,4 +34,11 @@ router.get(
     }
 );
 
+router.get("/test", (req, res) => {
+    return res.status(200).json({
+        success: true,
+        message: "Auth routes are working"
+    });
+});
+
 export default router;

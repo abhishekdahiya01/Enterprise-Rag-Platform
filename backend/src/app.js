@@ -7,8 +7,16 @@ import { rateLimit } from "express-rate-limit";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import knowledgeBaseRoutes from "./routes/knowledgeBase.routes.js"
+import documentsRoutes from "./routes/document.routes.js";
 
 const app = express();
+
+app.get("/test-server", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Correct app.js is running"
+    });
+});
 
 // Security Middleware
 app.use(helmet());
@@ -44,6 +52,9 @@ app.use("/api/users",userRoutes);
 
 //knowledgeBase route
 app.use("/api/knowledge-bases", knowledgeBaseRoutes);
+
+//documents
+app.use("/api/documents", documentsRoutes);
 
 // Health Check API
 app.get("/api/health", (req, res) => {
